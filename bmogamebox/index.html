@@ -1,0 +1,448 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>BMO Game Console</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            font-family: 'Courier New', monospace;
+            padding: 20px;
+            overflow: hidden;
+        }
+
+        .bmo-container {
+            position: relative;
+            width: 400px;
+            animation: float 3s ease-in-out infinite;
+        }
+
+        @keyframes float {
+            0%, 100% { transform: translateY(0px); }
+            50% { transform: translateY(-20px); }
+        }
+
+        .bmo-body {
+            background: #5DDAD7;
+            border-radius: 20px;
+            padding: 30px 30px 20px 30px;
+            box-shadow: 
+                0 0 0 8px #4BC5C2,
+                0 20px 60px rgba(0,0,0,0.3),
+                inset 0 -5px 20px rgba(0,0,0,0.2);
+            position: relative;
+        }
+
+        .bmo-face {
+            background: #3D8B88;
+            border-radius: 10px;
+            padding: 20px;
+            margin-bottom: 15px;
+            box-shadow: inset 0 4px 10px rgba(0,0,0,0.3);
+        }
+
+        .bmo-eyes {
+            display: flex;
+            justify-content: space-around;
+            margin-bottom: 15px;
+        }
+
+        .eye {
+            width: 40px;
+            height: 40px;
+            background: #1a1a1a;
+            border-radius: 50%;
+            position: relative;
+            animation: blink 4s infinite;
+        }
+
+        @keyframes blink {
+            0%, 48%, 52%, 100% { height: 40px; }
+            50% { height: 4px; }
+        }
+
+        .eye::after {
+            content: '';
+            position: absolute;
+            width: 12px;
+            height: 12px;
+            background: white;
+            border-radius: 50%;
+            top: 8px;
+            left: 8px;
+        }
+
+        .screen {
+            background: linear-gradient(145deg, #9be7b5 0%, #6ed296 100%);
+            border-radius: 8px;
+            padding: 20px;
+            margin-bottom: 15px;
+            box-shadow: 
+                inset 0 2px 10px rgba(0,0,0,0.2),
+                0 2px 5px rgba(255,255,255,0.3);
+            min-height: 200px;
+            position: relative;
+        }
+
+        .screen-title {
+            text-align: center;
+            color: #2d5f4d;
+            font-size: 18px;
+            font-weight: bold;
+            margin-bottom: 20px;
+            text-shadow: 2px 2px 0px rgba(255,255,255,0.5);
+        }
+
+        .game-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 15px;
+        }
+
+        .game-icon {
+            background: #7ed49c;
+            border: 4px solid #5bb578;
+            border-radius: 8px;
+            padding: 20px 10px;
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.2s;
+            box-shadow: 0 4px 0 #4a9560;
+            position: relative;
+        }
+
+        .game-icon.selected {
+            background: #FFB6C1;
+            border-color: #FF6B9D;
+            box-shadow: 0 4px 0 #E5517F;
+            transform: scale(1.05);
+        }
+
+        .game-icon:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 8px 0 #4a9560;
+            background: #8fe3ac;
+        }
+
+        .game-icon.selected:hover {
+            box-shadow: 0 8px 0 #E5517F;
+        }
+
+        .game-icon:active {
+            transform: translateY(2px);
+            box-shadow: 0 2px 0 #4a9560;
+        }
+
+        .pixel-icon {
+            font-size: 40px;
+            margin-bottom: 8px;
+            image-rendering: pixelated;
+            filter: drop-shadow(2px 2px 0px rgba(0,0,0,0.3));
+        }
+
+        .game-name {
+            font-size: 11px;
+            color: #2d5f4d;
+            font-weight: bold;
+            text-transform: uppercase;
+        }
+
+        .bmo-buttons {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            gap: 10px;
+            margin-top: 10px;
+        }
+
+        .arrow-btn {
+            width: 50px;
+            height: 50px;
+            background: #FF6B9D;
+            border: 4px solid #E5517F;
+            border-radius: 50%;
+            cursor: pointer;
+            transition: all 0.1s;
+            box-shadow: 0 4px 0 #C43D68;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-size: 22px;
+            font-weight: bold;
+            user-select: none;
+            position: relative;
+        }
+
+        .arrow-btn::after {
+            content: '';
+            position: absolute;
+            width: 0;
+            height: 0;
+            border-style: solid;
+        }
+
+        /* Sol Ok */
+        #btnLeft::after {
+            border-width: 10px 14px 10px 0;
+            border-color: transparent white transparent transparent;
+            left: 14px;
+        }
+
+        /* Yukarı Ok */
+        #btnUp::after {
+            border-width: 0 10px 14px 10px;
+            border-color: transparent transparent white transparent;
+            top: 12px;
+        }
+
+        /* Aşağı Ok */
+        #btnDown::after {
+            border-width: 14px 10px 0 10px;
+            border-color: white transparent transparent transparent;
+            bottom: 12px;
+        }
+
+        /* Sağ Ok */
+        #btnRight::after {
+            border-width: 10px 0 10px 14px;
+            border-color: transparent transparent transparent white;
+            right: 14px;
+        }
+
+        .arrow-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 0 #C43D68;
+        }
+
+        .arrow-btn:active,
+        .arrow-btn.pressed {
+            transform: translateY(2px);
+            box-shadow: 0 2px 0 #C43D68;
+        }
+
+        .error-msg {
+            position: fixed;
+            top: 20px;
+            left: 50%;
+            transform: translateX(-50%);
+            background: #ff4757;
+            color: white;
+            padding: 15px 30px;
+            border-radius: 10px;
+            font-weight: bold;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.3);
+            animation: slideDown 0.3s ease;
+            z-index: 1000;
+        }
+
+        @keyframes slideDown {
+            from {
+                transform: translateX(-50%) translateY(-100px);
+                opacity: 0;
+            }
+            to {
+                transform: translateX(-50%) translateY(0);
+                opacity: 1;
+            }
+        }
+
+        @media (max-width: 480px) {
+            .bmo-container {
+                width: 100%;
+                max-width: 350px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="bmo-container">
+        <div class="bmo-body">
+            <div class="bmo-face">
+                <div class="bmo-eyes">
+                    <div class="eye"></div>
+                    <div class="eye"></div>
+                </div>
+                
+                <div class="screen">
+                    <div class="screen-title">🎮 GAMES 🎮</div>
+                    <div class="game-grid">
+                        <div class="game-icon" data-game="0">
+                            <div class="pixel-icon">🟦</div>
+                            <div class="game-name">Tetris</div>
+                        </div>
+                        <div class="game-icon" data-game="1">
+                            <div class="pixel-icon">👾</div>
+                            <div class="game-name">Pac-Man</div>
+                        </div>
+                        <div class="game-icon" data-game="2">
+                            <div class="pixel-icon">🐔</div>
+                            <div class="game-name">Crossy Chicken</div>
+                        </div>
+                        <div class="game-icon" data-game="3">
+                            <div class="pixel-icon">⭐</div>
+                            <div class="game-name">Super Mario</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="bmo-buttons">
+                <button class="arrow-btn" id="btnLeft" data-key="ArrowLeft"></button>
+                <button class="arrow-btn" id="btnUp" data-key="ArrowUp"></button>
+                <button class="arrow-btn" id="btnDown" data-key="ArrowDown"></button>
+                <button class="arrow-btn" id="btnRight" data-key="ArrowRight"></button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const isElectron = typeof require !== 'undefined';
+        let selectedGameIndex = 0;
+        const games = ['tetris', 'pacman', 'crossy', 'mario'];
+        
+        if (isElectron) {
+            const { ipcRenderer } = require('electron');
+            ipcRenderer.on('game-launch-error', (event, message) => {
+                showError(message);
+            });
+        }
+
+        // Oyun ikonlarını al ve ilk oyunu seç
+        const gameIcons = document.querySelectorAll('.game-icon');
+        
+        function updateSelection() {
+            gameIcons.forEach((icon, index) => {
+                icon.classList.toggle('selected', index === selectedGameIndex);
+            });
+        }
+        
+        // İlk seçimi yap
+        updateSelection();
+
+        function launchGame(gameName) {
+            if (isElectron) {
+                const { ipcRenderer } = require('electron');
+                ipcRenderer.send('launch-game', gameName);
+                console.log(`${gameName} oyunu başlatılıyor...`);
+            } else {
+                alert(`🎮 ${gameName.toUpperCase()}\n\nBu özellik sadece Electron uygulamasında çalışır.\n\nElectron kurulum rehberini takip edin!`);
+            }
+        }
+        
+        function launchSelectedGame() {
+            const gameName = games[selectedGameIndex];
+            launchGame(gameName);
+        }
+
+        function showError(message) {
+            const errorDiv = document.createElement('div');
+            errorDiv.className = 'error-msg';
+            errorDiv.textContent = message;
+            document.body.appendChild(errorDiv);
+            
+            setTimeout(() => {
+                errorDiv.remove();
+            }, 3000);
+        }
+
+        // Klavye tuşları için event listener
+        const keyButtons = {
+            'ArrowUp': document.getElementById('btnUp'),
+            'ArrowDown': document.getElementById('btnDown'),
+            'ArrowLeft': document.getElementById('btnLeft'),
+            'ArrowRight': document.getElementById('btnRight')
+        };
+
+        document.addEventListener('keydown', (e) => {
+            const btn = keyButtons[e.code];
+            if (btn && !e.repeat) {
+                btn.classList.add('pressed');
+                
+                // Ok tuşlarıyla navigasyon
+                if (e.code === 'ArrowRight') {
+                    selectedGameIndex = (selectedGameIndex + 1) % games.length;
+                    updateSelection();
+                } else if (e.code === 'ArrowLeft') {
+                    selectedGameIndex = (selectedGameIndex - 1 + games.length) % games.length;
+                    updateSelection();
+                } else if (e.code === 'ArrowDown') {
+                    selectedGameIndex = (selectedGameIndex + 2) % games.length;
+                    updateSelection();
+                } else if (e.code === 'ArrowUp') {
+                    selectedGameIndex = (selectedGameIndex - 2 + games.length) % games.length;
+                    updateSelection();
+                }
+            }
+            
+            // Enter veya Space ile oyunu başlat
+            if (e.code === 'Enter' || e.code === 'Space') {
+                e.preventDefault();
+                launchSelectedGame();
+            }
+        });
+
+        document.addEventListener('keyup', (e) => {
+            const btn = keyButtons[e.code];
+            if (btn) {
+                btn.classList.remove('pressed');
+            }
+        });
+
+        // Mouse ile tuşlara basma
+        document.querySelectorAll('.arrow-btn').forEach(btn => {
+            btn.addEventListener('mousedown', () => {
+                btn.classList.add('pressed');
+                
+                const key = btn.dataset.key;
+                if (key) {
+                    const keyEvent = new KeyboardEvent('keydown', { code: key });
+                    document.dispatchEvent(keyEvent);
+                }
+            });
+
+            btn.addEventListener('mouseup', () => {
+                btn.classList.remove('pressed');
+            });
+
+            btn.addEventListener('mouseleave', () => {
+                btn.classList.remove('pressed');
+            });
+        });
+        
+        // Oyun ikonlarına tıklama
+        gameIcons.forEach((icon, index) => {
+            icon.addEventListener('click', () => {
+                selectedGameIndex = index;
+                updateSelection();
+                launchSelectedGame();
+            });
+        });
+
+        // BMO quotes
+        const bmoQuotes = [
+            "Who wants to play video games?",
+            "I am a real living boy!",
+            "BMO Chop!",
+            "Football!",
+            "Yes, I am a robot!"
+        ];
+
+        setInterval(() => {
+            const randomQuote = bmoQuotes[Math.floor(Math.random() * bmoQuotes.length)];
+            console.log(`BMO: ${randomQuote}`);
+        }, 10000);
+    </script>
+</body>
+</html>

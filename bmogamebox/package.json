@@ -1,0 +1,35 @@
+{
+  "name": "bmo-game-launcher",
+  "version": "1.0.0",
+  "description": "BMO Adventure Time Game Launcher",
+  "main": "main.js",
+  "scripts": {
+    "start": "electron .",
+    "build": "electron-builder"
+  },
+  "author": "",
+  "license": "MIT",
+  "devDependencies": {
+    "electron": "^33.0.0"
+  },
+  "build": {
+    "appId": "com.bmo.gamelauncher",
+    "productName": "BMO Game Launcher",
+    "win": {
+      "target": "nsis",
+      "icon": "bmo2.ico"
+    },
+    "files": [
+      "**/*",
+      "!node_modules/**/*",
+      "node_modules/electron/**/*"
+    ],
+    "extraResources": [
+      {
+        "from": "games/",
+        "to": "app/games/",
+        "filter": ["**/*"]
+      }
+    ]
+  }
+}
